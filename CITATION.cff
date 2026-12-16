@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this dataset, please cite it as below."
+title: "India Gold & Silver Rates - Daily Dataset"
+authors:
+  - name: "Bhavflow"
+  - family-names: "Rajpoot"
+    given-names: "Vik"
+type: dataset
+license: CC-BY-4.0
+url: "https://bhavflow.com/data/"
+repository-code: "https://github.com/vikrajpoot1/bhavflow-gold-rates-india"
+keywords:
+  - gold price India
+  - silver price India
+  - INR
+  - open data
