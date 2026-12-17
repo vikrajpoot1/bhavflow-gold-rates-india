@@ -1,0 +1,10 @@
+{
+  "title": "Bhavflow India Gold and Silver Rates (daily, indicative INR)",
+  "description": "Daily indicative 24K, 22K, 18K gold and 999 silver rates in INR for India, computed by Bhavflow (bhavflow.com) from international spot price, USD/INR and import duty. Estimates only, not official rates. Daily and monthly average CSV files, updated daily. Source: https://bhavflow.com/data/",
+  "upload_type": "dataset",
+  "license": "CC-BY-4.0",
+  "creators": [{"name": "Rajpoot, Vik", "affiliation": "Bhavflow"}],
+  "keywords": ["gold price", "India", "silver price", "INR", "gold rate", "open data", "time series"],
+  "related_identifiers": [{"identifier": "https://bhavflow.com/data/", "relation": "isSupplementTo", "scheme": "url"}],
+  "access_right": "open"
+}
