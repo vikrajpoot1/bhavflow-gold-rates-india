@@ -6,13 +6,14 @@ Published by [Bhavflow](https://bhavflow.com/) — updated daily from the live s
 - Gold: ₹ per 10 grams (24K, 22K, 18K)
 - Silver: ₹ per kg (999 fine)
 - Dates follow India Standard Time (IST)
+- Published every day around 07:00 IST (01:30 UTC)
 - Rates exclude 3% GST and jeweller making charges
 
 ## Files
 
 | File | What it holds |
 |---|---|
-| `bhavflow-daily-rates.csv` | One row per day since 25 Oct 2025 |
+| `bhavflow-daily-rates.csv` | One row per calendar day since 25 Oct 2025 (2025-12-09 is missing) |
 | `bhavflow-monthly-average-rates.csv` | Monthly averages with days counted |
 
 Same data as JSON: https://bhavflow.com/open-data/bhavflow-daily-rates.json
@@ -32,6 +33,8 @@ Open data page: https://bhavflow.com/data/
 ## Method (short)
 
 International spot price (gold-api.com) × USD/INR (frankfurter.app), converted to India pricing with the current import duty (15% since 13 May 2026) and a small market premium. Full method: https://bhavflow.com/methodology/
+
+Duty history: the import duty on gold has been 15% since 13 May 2026. Days before that date were priced with the earlier duty, so the series jumps at 13 May 2026 (24K went from ₹1,54,158 to ₹1,66,883 per 10 g that day). Compare across that date with care.
 
 These are **indicative estimates**, not official or jeweller rates. Local city and jeweller prices differ.
 

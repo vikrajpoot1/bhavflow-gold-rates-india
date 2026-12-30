@@ -1,23 +1,77 @@
 name: sync-daily
+
 on:
   schedule:
     - cron: "30 1 * * *"
   workflow_dispatch:
+
 permissions:
   contents: write
+
+# One sync at a time: a manual run must not race the 07:00 IST run.
+concurrency:
+  group: sync-daily
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Download CSVs
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # Download and validate before anything is staged. scripts/validate-data.mjs
+      # exits non-zero on any failed check, so the job stops here and nothing is
+      # committed or pushed (fail closed). The loop retries the pair of downloads
+      # because the site rewrites the current day's row on every cron run, so the
+      # two files can disagree if a site update lands between the two curls.
+      - name: Download CSVs and validate (fail closed)
+        id: gate
         run: |
-          curl -fsSL https://bhavflow.com/open-data/bhavflow-daily-rates.csv -o bhavflow-daily-rates.csv
-          curl -fsSL https://bhavflow.com/open-data/bhavflow-monthly-average-rates.csv -o bhavflow-monthly-average-rates.csv
+          set -euo pipefail
+          incoming="$RUNNER_TEMP/incoming"
+          ok=0
+          for attempt in 1 2 3; do
+            rm -rf "$incoming"
+            mkdir -p "$incoming"
+            curl -fsSL --retry 3 --retry-delay 5 --retry-all-errors \
+              https://bhavflow.com/open-data/bhavflow-daily-rates.csv \
+              -o "$incoming/bhavflow-daily-rates.csv"
+            curl -fsSL --retry 3 --retry-delay 5 --retry-all-errors \
+              https://bhavflow.com/open-data/bhavflow-monthly-average-rates.csv \
+              -o "$incoming/bhavflow-monthly-average-rates.csv"
+            if node scripts/validate-data.mjs --incoming "$incoming" --repo .; then
+              ok=1
+              break
+            fi
+            echo "attempt $attempt: validation failed, retrying in 20s"
+            sleep 20
+          done
+          if [ "$ok" != 1 ]; then
+            echo "::error::validation gate failed on all 3 attempts, nothing committed"
+            exit 1
+          fi
+
       - name: Commit if changed
+        env:
+          COMMIT_MESSAGE: ${{ steps.gate.outputs.commit_message }}
         run: |
+          set -euo pipefail
+          mv "$RUNNER_TEMP/incoming/bhavflow-daily-rates.csv" bhavflow-daily-rates.csv
+          mv "$RUNNER_TEMP/incoming/bhavflow-monthly-average-rates.csv" bhavflow-monthly-average-rates.csv
+          git add -A -- '*.csv'
+          if git diff --cached --quiet; then
+            echo "no data change, nothing to commit"
+            exit 0
+          fi
           git config user.name "bhavflow-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add *.csv
-          git diff --cached --quiet || git commit -m "Daily data $(date -u +%F)"
-          git push
+          git commit -m "$COMMIT_MESSAGE"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
